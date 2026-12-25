@@ -1,0 +1,800 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pink Luxury Room - Interactive VR</title>
+  <script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
+  <style>
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  font-family: Arial, sans-serif;
+  background: #FBEAF0;
+}
+
+a-scene {
+  width: 100%;
+  height: 100%;
+}
+
+#panel {
+  position: fixed;
+  top: 15px;
+  left: 15px;
+  z-index: 99999;
+  width: 230px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 16px;
+  border-radius: 15px;
+  background: rgba(65, 42, 49, 0.96);
+  border: 1px solid #D9B5B9;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+}
+
+#panel h2 {
+  color: #FFF0F3;
+  text-align: center;
+  margin: 0 0 15px;
+  font-size: 21px;
+}
+
+#panel h3 {
+  color: #F3D5DC;
+  font-size: 13px;
+  margin: 12px 0 5px;
+}
+
+#panel button {
+  display: block;
+  width: 100%;
+  padding: 10px;
+  margin: 7px 0;
+  border: 1px solid #E4C1C9;
+  border-radius: 8px;
+  background: #D9A9B9;
+  color: #49323A;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+#panel button:hover {
+  background: #F5DCE4;
+  transform: scale(1.02);
+}
+
+#panel hr {
+  border: 0;
+  border-top: 1px solid #B98F9D;
+  margin: 13px 0;
+}
+
+#status {
+  color: #FFF0F3;
+  font-size: 12px;
+  text-align: center;
+  margin-top: 12px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+@media (max-width: 600px) {
+  #panel {
+    width: 175px;
+    max-height: 85vh;
+    padding: 10px;
+    top: 8px;
+    left: 8px;
+  }
+
+  #panel h2 {
+    font-size: 16px;
+  }
+
+  #panel h3 {
+    font-size: 11px;
+  }
+
+  #panel button {
+    padding: 8px;
+    font-size: 11px;
+    margin: 5px 0;
+  }
+
+  #status {
+    font-size: 10px;
+  }
+}
+
+
+  </style>
+</head>
+
+<body>
+
+  <!-- CONTROL PANEL -->
+  <div id="panel">
+    <h2>Pink Luxury Room</h2>
+
+    <div id="design">
+      <h3>Chair Colors</h3>
+      <button onclick="colorChair('#C62828')">Red Chair</button>
+      <button onclick="colorChair('#1565C0')">Blue Chair</button>
+
+      <h3>Room Layout</h3>
+      <button onclick="moveChair(-1.5)">Layout A</button>
+      <button onclick="moveChair(2.25)">Layout B</button>
+
+      <h3>Wall Colors</h3>
+      <button onclick="changeWall('#E8DCC8')">Beige Wall</button>
+      <button onclick="changeWall('#A8BBA2')">Green Wall</button>
+
+      <button onclick="resetRoom()">Reset Room</button>
+    </div>
+
+    <hr>
+
+    <h3>VR Controls</h3>
+    <button id="enter">Enter VR</button>
+    <button id="recenter" hidden>Recenter</button>
+    <button id="exit" hidden>Exit VR</button>
+
+    <p id="status">Normal View</p>
+  </div>
+
+  <a-scene
+    background="color: #F8E8EE"
+    vr-mode-ui="enabled: false"
+    renderer="antialias: true; colorManagement: true; physicallyCorrectLights: true; shadowMap: enabled"
+    shadow="type: pcfsoft">
+
+    <!-- FLOOR -->
+    <a-box position="0 -0.12 -2" width="8" height="0.2" depth="6"
+      material="color: #9B694B; roughness: 0.65"
+      shadow="receive: true"></a-box>
+
+    <!-- WOOD FLOOR DETAILS -->
+    <a-box position="0 -0.005 -2" width="7.9" height="0.025" depth="5.9"
+      material="color: #B98561; roughness: 0.55"></a-box>
+
+    <a-entity id="floor-lines">
+      <a-box position="0 0.01 -1" width="7.8" height="0.012" depth="0.015" color="#70452F"></a-box>
+      <a-box position="0 0.01 -2" width="7.8" height="0.012" depth="0.015" color="#70452F"></a-box>
+      <a-box position="0 0.01 -3" width="7.8" height="0.012" depth="0.015" color="#70452F"></a-box>
+      <a-box position="0 0.01 -4" width="7.8" height="0.012" depth="0.015" color="#70452F"></a-box>
+    </a-entity>
+
+    <!-- BACK WALL -->
+    <a-box id="backWall" position="0 1.9 -5" width="8" height="3.8" depth="0.15"
+      material="color: #F6DCE5; roughness: 0.9"
+      shadow="receive: true"></a-box>
+
+    <!-- SIDE WALLS -->
+    <a-box id="leftWall" position="-4 1.9 -2" width="0.15" height="3.8" depth="6"
+      color="#FBEAF0"></a-box>
+
+    <a-box id="rightWall" position="4 1.9 -2" width="0.15" height="3.8" depth="6"
+      color="#FBEAF0"></a-box>
+
+    <!-- CEILING -->
+    <a-box position="0 3.85 -2" width="8" height="0.15" depth="6"
+      color="#F6DCE5"></a-box>
+
+    <!-- WALL MOLDING -->
+    <a-box position="0 3.55 -4.89" width="7.9" height="0.12" depth="0.08"
+      color="#F8E7D6"></a-box>
+
+    <a-box position="0 0.35 -4.89" width="7.9" height="0.12" depth="0.08"
+      color="#F8E7D6"></a-box>
+
+    <!-- WALL PANELS -->
+    <a-entity>
+      <a-box position="-2.7 1.9 -4.88" width="1.65" height="2.45" depth="0.045"
+        color="#F9E5EC"></a-box>
+      <a-box position="-2.7 1.9 -4.82" width="1.48" height="2.25" depth="0.025"
+        color="#F2CEDB"></a-box>
+
+      <a-box position="0 1.9 -4.88" width="1.65" height="2.45" depth="0.045"
+        color="#F9E5EC"></a-box>
+      <a-box position="0 1.9 -4.82" width="1.48" height="2.25" depth="0.025"
+        color="#F2CEDB"></a-box>
+
+      <a-box position="2.7 1.9 -4.88" width="1.65" height="2.45" depth="0.045"
+        color="#F9E5EC"></a-box>
+      <a-box position="2.7 1.9 -4.82" width="1.48" height="2.25" depth="0.025"
+        color="#F2CEDB"></a-box>
+    </a-entity>
+
+    <!-- GOLD WALL ART -->
+    <a-box position="0 2.3 -4.72" width="1.5" height="1.45" depth="0.08"
+      color="#C69B58"></a-box>
+    <a-box position="0 2.3 -4.66" width="1.35" height="1.3" depth="0.04"
+      color="#F5E5D7"></a-box>
+    <a-box position="0 2.3 -4.62" width="1.15" height="1.1" depth="0.025"
+      color="#E8B4C5"></a-box>
+    <a-torus position="0 2.3 -4.58" radius="0.35" radius-tubular="0.025"
+      color="#C69B58"></a-torus>
+
+    <!-- LUXURY RUG -->
+    <a-box position="0 0.035 -2.65" width="4.5" height="0.06" depth="3.2"
+      color="#C69B58"></a-box>
+    <a-box position="0 0.07 -2.65" width="4.35" height="0.025" depth="3.05"
+      color="#F4DCE4"></a-box>
+    <a-box position="0 0.085 -2.65" width="4.05" height="0.012" depth="2.75"
+      color="#D9A9B9"></a-box>
+
+    <!-- RUG PATTERN -->
+    <a-torus position="0 0.1 -2.65" rotation="90 0 0"
+      radius="1.25" radius-tubular="0.012" color="#B58A50"></a-torus>
+    <a-torus position="0 0.1 -2.65" rotation="90 0 0"
+      radius="0.8" radius-tubular="0.012" color="#B58A50"></a-torus>
+
+    <!-- LUXURY LEATHER ARMCHAIR -->
+    <a-entity id="chair" position="2.25 0 -3.3">
+
+      <!-- Chair base -->
+      <a-cylinder position="0 0.14 0" radius="0.4" height="0.16"
+        color="#29201C"></a-cylinder>
+      <a-cylinder position="0 0.34 0" radius="0.09" height="0.3"
+        color="#C69B58"></a-cylinder>
+
+      <!-- Seat -->
+      <a-box class="chair-color" position="0 0.62 0"
+        width="1.05" height="0.3" depth="0.95"
+        material="color: #A87970; roughness: 0.38"></a-box>
+
+      <a-box class="chair-color" position="0 0.79 0.02"
+        width="0.94" height="0.12" depth="0.82"
+        material="color: #C09288; roughness: 0.4"></a-box>
+
+      <!-- Backrest -->
+      <a-box class="chair-color" position="0 1.2 -0.38"
+        width="1.05" height="1.05" depth="0.27"
+        rotation="-8 0 0"
+        material="color: #A87970; roughness: 0.38"></a-box>
+
+      <!-- Back cushion details -->
+      <a-box class="chair-color" position="0 1.23 -0.22"
+        width="0.78" height="0.72" depth="0.08"
+        material="color: #C09288; roughness: 0.4"></a-box>
+
+      <a-sphere position="-0.2 1.22 -0.15" scale="0.035 0.035 0.025"
+        color="#C69B58"></a-sphere>
+      <a-sphere position="0.2 1.22 -0.15" scale="0.035 0.035 0.025"
+        color="#C69B58"></a-sphere>
+
+      <!-- Headrest -->
+      <a-box class="chair-color" position="0 1.77 -0.32"
+        width="0.72" height="0.32" depth="0.24"
+        material="color: #A87970; roughness: 0.38"></a-box>
+
+      <!-- Armrests -->
+      <a-box class="chair-color" position="-0.62 0.94 0"
+        width="0.2" height="0.2" depth="0.9"
+        material="color: #A87970; roughness: 0.38"></a-box>
+
+      <a-box class="chair-color" position="0.62 0.94 0"
+        width="0.2" height="0.2" depth="0.9"
+        material="color: #A87970; roughness: 0.38"></a-box>
+
+      <!-- Armrest gold details -->
+      <a-box position="-0.62 0.83 0.1" width="0.04" height="0.025" depth="0.6"
+        color="#C69B58"></a-box>
+      <a-box position="0.62 0.83 0.1" width="0.04" height="0.025" depth="0.6"
+        color="#C69B58"></a-box>
+
+      <!-- Legs -->
+      <a-cylinder position="-0.38 0.15 0.3" radius="0.045" height="0.3"
+        color="#29201C"></a-cylinder>
+      <a-cylinder position="0.38 0.15 0.3" radius="0.045" height="0.3"
+        color="#29201C"></a-cylinder>
+      <a-cylinder position="-0.38 0.15 -0.3" radius="0.045" height="0.3"
+        color="#29201C"></a-cylinder>
+      <a-cylinder position="0.38 0.15 -0.3" radius="0.045" height="0.3"
+        color="#29201C"></a-cylinder>
+
+    </a-entity>
+
+    <!-- SIDE TABLE -->
+    <a-cylinder position="-2.2 0.65 -3.2" radius="0.48" height="0.12"
+      color="#C69B58"></a-cylinder>
+    <a-cylinder position="-2.2 0.32 -3.2" radius="0.07" height="0.55"
+      color="#C69B58"></a-cylinder>
+    <a-cylinder position="-2.2 0.08 -3.2" radius="0.35" height="0.08"
+      color="#C69B58"></a-cylinder>
+
+    <!-- TABLE LAMP -->
+    <a-cylinder position="-2.2 0.83 -3.2" radius="0.12" height="0.25"
+      color="#C69B58"></a-cylinder>
+    <a-cone position="-2.2 1.12 -3.2" radius-bottom="0.28"
+      radius-top="0.12" height="0.38" color="#F8E5D5"></a-cone>
+    <a-light type="point" position="-2.2 1.2 -3.2"
+      color="#FFE0B2" intensity="0.5" distance="3"></a-light>
+
+    <!-- PLANT -->
+    <a-cylinder position="-3.25 0.4 -4.15" radius="0.35" height="0.7"
+      color="#C69B58"></a-cylinder>
+    <a-cylinder position="-3.25 0.78 -4.15" radius="0.26" height="0.08"
+      color="#49372B"></a-cylinder>
+    <a-cylinder position="-3.25 1.35 -4.15" radius="0.035" height="1.1"
+      color="#496A43"></a-cylinder>
+    <a-sphere position="-3.55 1.45 -4.15" radius="0.32"
+      scale="0.5 1.2 0.5" color="#4D7951"></a-sphere>
+    <a-sphere position="-2.95 1.5 -4.15" radius="0.32"
+      scale="0.5 1.2 0.5" color="#628A57"></a-sphere>
+    <a-sphere position="-3.25 1.75 -4.15" radius="0.3"
+      scale="0.6 1.2 0.6" color="#3F7048"></a-sphere>
+
+    <!-- CURTAINS -->
+    <a-box position="3.45 2 -4.85" width="0.55" height="3.2" depth="0.12"
+      color="#F8E8E4"></a-box>
+    <a-box position="3.85 2 -4.85" width="0.22" height="3.2" depth="0.12"
+      color="#D995AE"></a-box>
+    <a-box position="2.95 2 -4.85" width="0.22" height="3.2" depth="0.12"
+      color="#D995AE"></a-box>
+    <a-cylinder position="3.4 3.7 -4.75" radius="0.035" height="1.2"
+      rotation="0 0 90" color="#C69B58"></a-cylinder>
+
+    <!-- CHANDELIER -->
+    <a-cylinder position="0 3.55 -2" radius="0.08" height="0.55"
+      color="#C69B58"></a-cylinder>
+    <a-torus position="0 3.2 -2" rotation="90 0 0"
+      radius="0.48" radius-tubular="0.035" color="#C69B58"></a-torus>
+    <a-torus position="0 3.05 -2" rotation="90 0 0"
+      radius="0.32" radius-tubular="0.025" color="#E8D6B5"></a-torus>
+
+    <a-sphere position="0 3.05 -2" radius="0.13"
+      color="#FFF1CE"
+      material="emissive: #FFE0A0; emissiveIntensity: 0.7"></a-sphere>
+
+    <a-sphere position="0.45 3.15 -2" radius="0.09"
+      color="#FFF1CE"
+      material="emissive: #FFE0A0"></a-sphere>
+    <a-sphere position="-0.45 3.15 -2" radius="0.09"
+      color="#FFF1CE"
+      material="emissive: #FFE0A0"></a-sphere>
+
+    <!-- LIGHTING -->
+    <a-entity light="type: ambient; color: #FFEAF0; intensity: 0.65"></a-entity>
+
+    <a-entity light="type: directional; color: #FFF1DC; intensity: 1.2"
+      position="-3 5 3"
+      shadow="cast: true"></a-entity>
+
+    <a-entity light="type: point; color: #FFD6C5; intensity: 0.8; distance: 8"
+      position="0 2.8 -2"></a-entity>
+
+    <!-- EXTRA LUXURY DECOR -->
+
+    <!-- Gold ceiling medallion and layered ceiling trim -->
+    <a-torus position="0 3.73 -2" rotation="90 0 0"
+      radius="0.9" radius-tubular="0.025" color="#C69B58"></a-torus>
+    <a-torus position="0 3.72 -2" rotation="90 0 0"
+      radius="0.78" radius-tubular="0.012" color="#F7E8D5"></a-torus>
+    <a-box position="0 3.73 -4.85" width="7.65" height="0.035" depth="0.035"
+      color="#C69B58"></a-box>
+    <a-box position="0 3.73 0.85" width="7.65" height="0.035" depth="0.035"
+      color="#C69B58"></a-box>
+
+    <!-- Elegant wall sconces -->
+    <a-entity position="-1.75 2.35 -4.78">
+      <a-box width="0.16" height="0.3" depth="0.08" color="#C69B58"></a-box>
+      <a-sphere position="0 0.02 0.09" radius="0.11"
+        material="color: #FFF0D2; emissive: #FFE2A8; emissiveIntensity: 0.65"></a-sphere>
+      <a-light type="point" position="0 0 0.25" color="#FFE2B8" intensity="0.35" distance="2.5"></a-light>
+    </a-entity>
+
+    <a-entity position="1.75 2.35 -4.78">
+      <a-box width="0.16" height="0.3" depth="0.08" color="#C69B58"></a-box>
+      <a-sphere position="0 0.02 0.09" radius="0.11"
+        material="color: #FFF0D2; emissive: #FFE2A8; emissiveIntensity: 0.65"></a-sphere>
+      <a-light type="point" position="0 0 0.25" color="#FFE2B8" intensity="0.35" distance="2.5"></a-light>
+    </a-entity>
+
+    <!-- Extra framed wall art -->
+    <a-entity position="-3.45 2.15 -4.78">
+      <a-box width="0.55" height="0.95" depth="0.055" color="#C69B58"></a-box>
+      <a-box position="0 0 0.035" width="0.46" height="0.86" depth="0.025" color="#FFF3E8"></a-box>
+      <a-circle position="0 0 0.055" radius="0.13" color="#E8AFC2"></a-circle>
+      <a-torus position="0 0 0.07" radius="0.2" radius-tubular="0.012" color="#C69B58"></a-torus>
+    </a-entity>
+
+    <a-entity position="3.45 2.15 -4.78">
+      <a-box width="0.55" height="0.95" depth="0.055" color="#C69B58"></a-box>
+      <a-box position="0 0 0.035" width="0.46" height="0.86" depth="0.025" color="#FFF3E8"></a-box>
+      <a-circle position="0 0 0.055" radius="0.13" color="#E8AFC2"></a-circle>
+      <a-torus position="0 0 0.07" radius="0.2" radius-tubular="0.012" color="#C69B58"></a-torus>
+    </a-entity>
+
+    <!-- Decorative side-wall panel frames -->
+    <a-box position="-3.91 1.85 -1.7" width="0.035" height="2.0" depth="1.05" color="#C69B58"></a-box>
+    <a-box position="-3.885 1.85 -1.7" width="0.025" height="1.82" depth="0.88" color="#F8E7D6"></a-box>
+    <a-box position="3.91 1.85 -1.7" width="0.035" height="2.0" depth="1.05" color="#C69B58"></a-box>
+    <a-box position="3.885 1.85 -1.7" width="0.025" height="1.82" depth="0.88" color="#F8E7D6"></a-box>
+
+    <!-- Large coffee table in the center -->
+    <a-cylinder position="0 0.48 -2.15" radius="0.72" height="0.12"
+      material="color: #F7EBDD; roughness: 0.28; metalness: 0.08"></a-cylinder>
+    <a-torus position="0 0.545 -2.15" rotation="90 0 0"
+      radius="0.67" radius-tubular="0.018" color="#C69B58"></a-torus>
+    <a-cylinder position="0 0.24 -2.15" radius="0.11" height="0.42" color="#C69B58"></a-cylinder>
+    <a-cylinder position="0 0.055 -2.15" radius="0.48" height="0.07" color="#C69B58"></a-cylinder>
+
+    <!-- Coffee table books -->
+    <a-box position="-0.28 0.57 -2.12" width="0.42" height="0.055" depth="0.28" color="#E7B8C7"></a-box>
+    <a-box position="-0.26 0.625 -2.12" width="0.38" height="0.05" depth="0.25" color="#FFF5E9"></a-box>
+    <a-box position="-0.24 0.675 -2.12" width="0.34" height="0.045" depth="0.22" color="#C69B58"></a-box>
+
+    <!-- Decorative tray and small vase -->
+    <a-cylinder position="0.28 0.57 -2.12" radius="0.2" height="0.025" color="#C69B58"></a-cylinder>
+    <a-sphere position="0.28 0.67 -2.12" radius="0.09" scale="0.8 1.2 0.8" color="#F8E8EE"></a-sphere>
+    <a-cylinder position="0.28 0.77 -2.12" radius="0.045" height="0.12" color="#F8E8EE"></a-cylinder>
+    <a-sphere position="0.28 0.85 -2.12" radius="0.045" color="#E8A9BE"></a-sphere>
+
+    <!-- Flower arrangement -->
+    <a-cylinder position="0.52 0.63 -2.15" radius="0.075" height="0.16" color="#D9A9B9"></a-cylinder>
+    <a-cylinder position="0.52 0.82 -2.15" radius="0.012" height="0.28" color="#55734D"></a-cylinder>
+    <a-sphere position="0.45 0.94 -2.15" radius="0.09" color="#F5C7D5"></a-sphere>
+    <a-sphere position="0.58 0.98 -2.12" radius="0.085" color="#FFF0E8"></a-sphere>
+    <a-sphere position="0.53 1.04 -2.2" radius="0.08" color="#E8A9BE"></a-sphere>
+
+    <!-- Decorative console table -->
+    <a-box position="-3.45 0.82 -2.8" width="0.65" height="0.1" depth="1.35"
+      color="#F4E5D6"></a-box>
+    <a-box position="-3.45 0.43 -2.25" width="0.08" height="0.78" depth="0.08" color="#C69B58"></a-box>
+    <a-box position="-3.45 0.43 -3.35" width="0.08" height="0.78" depth="0.08" color="#C69B58"></a-box>
+    <a-box position="-3.45 0.43 -2.8" width="0.06" height="0.08" depth="1.2" color="#C69B58"></a-box>
+
+    <!-- Console decor -->
+    <a-sphere position="-3.45 1.0 -2.45" radius="0.16" scale="1 1.25 1" color="#E9C7D1"></a-sphere>
+    <a-cylinder position="-3.45 1.2 -2.45" radius="0.07" height="0.18" color="#E9C7D1"></a-cylinder>
+    <a-cylinder position="-3.15 0.98 -2.9" radius="0.09" height="0.22" color="#C69B58"></a-cylinder>
+    <a-sphere position="-3.15 1.12 -2.9" radius="0.075" color="#FFF0D2"></a-sphere>
+    <a-torus position="-3.45 1.05 -3.12"
+      radius="0.13" radius-tubular="0.025" color="#C69B58"></a-torus>
+
+    <!-- Extra floor plant -->
+    <a-cylinder position="3.25 0.28 -1.0" radius="0.27" height="0.52" color="#D6A5B5"></a-cylinder>
+    <a-cylinder position="3.25 0.58 -1.0" radius="0.22" height="0.06" color="#49372B"></a-cylinder>
+    <a-cylinder position="3.25 1.05 -1.0" radius="0.025" height="0.95" color="#496A43"></a-cylinder>
+    <a-sphere position="3.02 1.15 -1.0" radius="0.25" scale="0.55 1.2 0.55" color="#557B50"></a-sphere>
+    <a-sphere position="3.48 1.18 -1.0" radius="0.25" scale="0.55 1.2 0.55" color="#6B925E"></a-sphere>
+    <a-sphere position="3.25 1.42 -1.0" radius="0.25" scale="0.6 1.2 0.6" color="#416D47"></a-sphere>
+
+    <!-- Floor border details -->
+    <a-box position="0 0.015 0.82" width="7.7" height="0.025" depth="0.035" color="#C69B58"></a-box>
+    <a-box position="0 0.015 -4.82" width="7.7" height="0.025" depth="0.035" color="#C69B58"></a-box>
+    <a-box position="-3.82 0.015 -2" width="0.035" height="0.025" depth="5.65" color="#C69B58"></a-box>
+    <a-box position="3.82 0.015 -2" width="0.035" height="0.025" depth="5.65" color="#C69B58"></a-box>
+
+    <!-- Small decorative gold floor inlays -->
+    <a-box position="-2.8 0.018 -0.65" width="0.55" height="0.018" depth="0.025" color="#C69B58"></a-box>
+    <a-box position="2.8 0.018 -0.65" width="0.55" height="0.018" depth="0.025" color="#C69B58"></a-box>
+    <a-box position="-2.8 0.018 -4.25" width="0.55" height="0.018" depth="0.025" color="#C69B58"></a-box>
+    <a-box position="2.8 0.018 -4.25" width="0.55" height="0.018" depth="0.025" color="#C69B58"></a-box>
+
+    <!-- CAMERA -->
+    <a-camera id="view" position="0 1.65 3.3"
+      look-controls
+      wasd-controls="acceleration: 15">
+    </a-camera>
+
+  </a-scene>
+
+  <script>
+
+const chair = document.querySelector("#chair");
+
+const backWall = document.querySelector("#backWall");
+const leftWall = document.querySelector("#leftWall");
+const rightWall = document.querySelector("#rightWall");
+
+const chairParts = document.querySelectorAll(".chair-color");
+
+const scene = document.querySelector("a-scene");
+const view = document.querySelector("#view");
+
+const enter = document.querySelector("#enter");
+const exit = document.querySelector("#exit");
+const recenter = document.querySelector("#recenter");
+
+const design = document.querySelector("#design");
+const status = document.querySelector("#status");
+
+// Default chair position
+const originalPosition = {
+  x: 2.25,
+  y: 0,
+  z: -3.3
+};
+
+// New luxury chair colors
+const originalChairColors = [
+  "#A87970",
+  "#C09288",
+  "#A87970",
+  "#C09288",
+  "#A87970",
+  "#A87970",
+  "#A87970"
+];
+
+// New light pink wall colors
+const originalWalls = {
+  back: "#F6DCE5",
+  sides: "#FBEAF0"
+};
+
+
+// CHANGE CHAIR COLOR
+window.colorChair = function(color) {
+  chairParts.forEach(part => {
+    part.setAttribute("material", "color", color);
+  });
+
+  status.textContent = "Chair color updated";
+};
+
+
+// CHANGE CHAIR POSITION
+window.moveChair = function(x) {
+  chair.setAttribute("position", {
+    x: x,
+    y: 0,
+    z: -3.3
+  });
+
+  status.textContent = "Room layout updated";
+};
+
+
+// CHANGE WALL COLORS
+window.changeWall = function(color) {
+  backWall.setAttribute("material", "color", color);
+  leftWall.setAttribute("color", color);
+  rightWall.setAttribute("color", color);
+
+  status.textContent = "Wall color updated";
+};
+
+
+// RESET ROOM
+window.resetRoom = function() {
+
+  // Reset chair position
+  chair.setAttribute("position", originalPosition);
+
+  // Reset chair colors
+  chairParts.forEach((part, index) => {
+    part.setAttribute(
+      "material",
+      "color",
+      originalChairColors[index] || "#A87970"
+    );
+  });
+
+  // Reset wall colors
+  backWall.setAttribute("material", "color", originalWalls.back);
+  leftWall.setAttribute("color", originalWalls.sides);
+  rightWall.setAttribute("color", originalWalls.sides);
+
+  status.textContent = "Room reset successfully";
+};
+
+
+// VR MODE
+scene.addEventListener("loaded", () => {
+
+  const THREE = AFRAME.THREE;
+  const renderer = scene.renderer;
+
+  const stereo = new THREE.StereoCamera();
+  stereo.eyeSep = 0.064;
+
+  const originalRender = renderer.render.bind(renderer);
+  const size = new THREE.Vector2();
+
+  let active = false;
+  let savedRotation = null;
+  let raw = null;
+  let reference = null;
+
+  const euler = new THREE.Euler();
+  const q = new THREE.Quaternion();
+  const zAxis = new THREE.Vector3(0, 0, 1);
+
+  const fix = new THREE.Quaternion(
+    -Math.sqrt(0.5),
+    0,
+    0,
+    Math.sqrt(0.5)
+  );
+
+  const rad = THREE.MathUtils.degToRad;
+
+
+  // PHONE ORIENTATION TRACKING
+  function orientation(event) {
+
+    if (
+      event.alpha === null ||
+      event.beta === null ||
+      event.gamma === null
+    ) {
+      return;
+    }
+
+    const angle =
+      screen.orientation?.angle ?? window.orientation ?? 0;
+
+    euler.set(
+      rad(event.beta),
+      rad(event.alpha),
+      -rad(event.gamma),
+      "YXZ"
+    );
+
+    raw = new THREE.Quaternion()
+      .setFromEuler(euler)
+      .multiply(fix)
+      .multiply(
+        q.setFromAxisAngle(zAxis, -rad(angle))
+      );
+
+    if (!reference) {
+      reference = raw.clone();
+      status.textContent = "Phone tracking active";
+    }
+
+    const rotation = reference.clone()
+      .invert()
+      .multiply(raw);
+
+    view.object3D.quaternion.copy(
+      savedRotation.clone().multiply(rotation)
+    );
+  }
+
+
+  // STEREO RENDERING
+  renderer.render = function(world, camera) {
+
+    if (!active || camera !== scene.camera) {
+      return originalRender(world, camera);
+    }
+
+    camera.updateMatrixWorld(true);
+    stereo.update(camera);
+
+    renderer.getSize(size);
+
+    const width = Math.floor(size.x / 2);
+    const height = size.y;
+
+    renderer.setScissorTest(true);
+
+    // Left eye
+    renderer.setViewport(0, 0, width, height);
+    renderer.setScissor(0, 0, width, height);
+    originalRender(world, stereo.cameraL);
+
+    // Right eye
+    renderer.setViewport(width, 0, size.x - width, height);
+    renderer.setScissor(width, 0, size.x - width, height);
+    originalRender(world, stereo.cameraR);
+
+    renderer.setScissorTest(false);
+    renderer.setViewport(0, 0, size.x, height);
+  };
+
+
+  // ENTER VR
+  enter.addEventListener("click", async () => {
+
+    if (!window.isSecureContext) {
+      status.textContent = "Please open the project using HTTPS";
+      return;
+    }
+
+    if (!window.DeviceOrientationEvent) {
+      status.textContent = "Orientation sensor unavailable";
+      return;
+    }
+
+    try {
+
+      if (
+        typeof DeviceOrientationEvent.requestPermission === "function"
+      ) {
+
+        const permission =
+          await DeviceOrientationEvent.requestPermission();
+
+        if (permission !== "granted") {
+          status.textContent = "Sensor permission denied";
+          return;
+        }
+      }
+
+    } catch (error) {
+      status.textContent = "Sensor permission failed";
+      return;
+    }
+
+    savedRotation = view.object3D.quaternion.clone();
+
+    reference = null;
+    raw = null;
+
+    view.setAttribute("look-controls", "enabled", false);
+    view.setAttribute("wasd-controls", "enabled", false);
+
+    active = true;
+
+    design.hidden = true;
+    enter.hidden = true;
+    exit.hidden = false;
+    recenter.hidden = false;
+
+    status.textContent = "Waiting for phone orientation...";
+
+    window.addEventListener("deviceorientation", orientation);
+  });
+
+
+  // RECENTER VIEW
+  recenter.addEventListener("click", () => {
+
+    if (raw) {
+      reference = raw.clone();
+      status.textContent = "View recentered";
+    } else {
+      status.textContent = "Waiting for sensor data";
+    }
+
+  });
+
+
+  // EXIT VR
+  exit.addEventListener("click", () => {
+
+    active = false;
+
+    window.removeEventListener("deviceorientation", orientation);
+
+    if (savedRotation) {
+      view.object3D.quaternion.copy(savedRotation);
+    }
+
+    view.setAttribute("look-controls", "enabled", true);
+    view.setAttribute("wasd-controls", "enabled", true);
+
+    design.hidden = false;
+    enter.hidden = false;
+    exit.hidden = true;
+    recenter.hidden = true;
+
+    status.textContent = "Normal View";
+
+  });
+
+});
+
+
+  </script>
+</body>
+</html>
+
